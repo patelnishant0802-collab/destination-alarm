@@ -1,17 +1,125 @@
-{% extends "base.html" %}{% block title %}Dashboard · Destination Alarm{% endblock %}
+
+{% extends "base.html" %}
+{% block title %}Dashboard · Destination Alarm{% endblock %}
+
 {% block content %}
-<div class="welcome-row"><div><p class="eyebrow">YOUR TRAVEL COMPANION</p><h1>Hello, {{ current_user.full_name.split(' ')[0] }} <span class="wave">✦</span></h1><p class="muted">Where would you like to wake up before you arrive?</p></div><a class="btn soft" href="{{ url_for('profile') }}">View profile ↗</a></div>
-<div class="dashboard-grid">
-<section class="panel map-panel"><div class="panel-head"><div><p class="eyebrow">PLAN YOUR JOURNEY</p><h2>Choose destination</h2></div><span class="live-pill">● MAP</span></div>
-<div class="search-row"><input id="place-search" placeholder="Search any place, area, station or address"><button class="btn dark" id="search-btn">Search</button></div><div id="search-results" class="search-results"></div>
-<div id="map"></div><p class="hint">Search for a place or click anywhere on the map to select your destination.</p>
-<div class="destination-fields"><label>Destination name<input id="destination-name" placeholder="e.g. Home / College"></label><label>Alert radius<select id="alert-km"><option value="0.5">0.5 km before</option><option value="1">1 km before</option><option value="2" selected>2 km before</option><option value="3">3 km before</option><option value="5">5 km before</option><option value="10">10 km before</option></select></label></div>
-<div class="button-row"><button class="btn primary" id="use-location">◎ Show my current location</button><button class="btn dark" id="start-journey">Start journey</button></div>
-</section>
-<aside class="side-stack"><section class="panel status-panel"><p class="eyebrow">JOURNEY STATUS</p><div class="status-icon">⌖</div><h2 id="status-title">Ready when you are</h2><p class="muted" id="status-text">Choose a destination to begin monitoring.</p><div class="metric"><span>Distance to destination</span><strong id="distance">—</strong></div><div class="metric"><span>Alert threshold</span><strong id="threshold">2 km</strong></div><button class="btn soft full" id="stop-monitor" disabled>Stop monitoring</button></section>
-<section class="panel ringtone-panel"><p class="eyebrow">YOUR ALARM SOUND</p><h3>Choose a ringtone</h3><p class="muted small">Select an audio file stored on this device. It is not uploaded to the server.</p><input type="file" id="ringtone" accept="audio/*"><button class="btn soft full" id="test-sound">Test sound</button><audio id="alarm-audio" loop></audio></section>
-<section class="panel"><div class="panel-head"><h3>Recent journeys</h3><a href="{{ url_for('profile') }}">View all</a></div><div id="journey-list">{% for j in journeys %}<div class="journey-item"><span class="pin">⌖</span><div><strong>{{ j.destination_name }}</strong><small>{{ j.alert_km }} km alert · {{ j.status }}</small></div></div>{% else %}<p class="muted small">Your saved journeys will appear here.</p>{% endfor %}</div></section></aside>
+<div class="welcome-row">
+  <div>
+    <p class="eyebrow">YOUR TRAVEL COMPANION</p>
+    <h1>Hello, {{ current_user.full_name.split(' ')[0] }} <span class="wave">✦</span></h1>
+    <p class="muted">Where would you like to wake up before you arrive?</p>
+  </div>
+  <a class="btn soft" href="{{ url_for('profile') }}">View profile ↗</a>
 </div>
-<div class="safety-note">For this prototype, keep this dashboard open, allow location access and keep your device active. Do not rely on it as your only travel-safety method.</div>
+
+<div class="dashboard-grid">
+  <section class="panel map-panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">PLAN YOUR JOURNEY</p>
+        <h2>Choose destination</h2>
+      </div>
+      <span class="live-pill">● MAP</span>
+    </div>
+
+    <div class="search-row">
+      <input id="place-search" placeholder="Search any place, area, station or address">
+      <button class="btn dark" id="search-btn">Search</button>
+    </div>
+
+    <div id="search-results" class="search-results"></div>
+    <div id="map"></div>
+    <p class="hint">Search for a place or click anywhere on the map to select your destination.</p>
+
+    <div class="destination-fields">
+      <label>
+        Destination name
+        <input id="destination-name" placeholder="e.g. Home / College">
+      </label>
+      <label>
+        Alert radius
+        <select id="alert-km">
+          <option value="0.5">0.5 km before</option>
+          <option value="1">1 km before</option>
+          <option value="2" selected>2 km before</option>
+          <option value="3">3 km before</option>
+          <option value="5">5 km before</option>
+          <option value="10">10 km before</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="button-row">
+      <button class="btn primary" id="use-location">◎ Show my current location</button>
+      <button class="btn dark" id="start-journey">Start journey</button>
+    </div>
+  </section>
+
+  <aside class="side-stack">
+    <section class="panel status-panel">
+      <p class="eyebrow">JOURNEY STATUS</p>
+      <div class="status-icon">⌖</div>
+
+      <h2 id="status-title">Ready when you are</h2>
+      <p class="muted" id="status-text">Choose a destination to begin monitoring.</p>
+
+      <div class="metric">
+        <span>Distance to destination</span>
+        <strong id="distance">—</strong>
+      </div>
+
+      <div class="metric">
+        <span>Alert threshold</span>
+        <strong id="threshold">2 km</strong>
+      </div>
+
+      <button class="btn soft full" id="stop-journey" disabled>
+        Stop journey
+      </button>
+
+      <button class="btn soft full" id="stop-alarm" disabled>
+        Stop alarm
+      </button>
+    </section>
+
+    <section class="panel ringtone-panel">
+      <p class="eyebrow">YOUR ALARM SOUND</p>
+      <h3>Choose a ringtone</h3>
+      <p class="muted small">Select an audio file stored on this device. It is not uploaded to the server.</p>
+      <input type="file" id="ringtone" accept="audio/*">
+      <button class="btn soft full" id="test-sound">Test sound</button>
+      <audio id="alarm-audio" loop></audio>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>Recent journeys</h3>
+        <a href="{{ url_for('profile') }}">View all</a>
+      </div>
+
+      <div id="journey-list">
+        {% for j in journeys %}
+        <div class="journey-item">
+          <span class="pin">⌖</span>
+          <div>
+            <strong>{{ j.destination_name }}</strong>
+            <small>{{ j.alert_km }} km alert · {{ j.status }}</small>
+          </div>
+        </div>
+        {% else %}
+        <p class="muted small">Your saved journeys will appear here.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+
+<div class="safety-note">
+  Keep this dashboard open, allow location access and keep your device active.
+  Do not rely on it as your only travel-safety method.
+</div>
 {% endblock %}
-{% block scripts %}<script defer src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
+
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

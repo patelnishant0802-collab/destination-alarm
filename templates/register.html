@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Register · Destination Alarm{% endblock %}
+{% block content %}<section class="auth-wrap"><div class="auth-art"><div class="orb">◉</div><p class="eyebrow">YOUR JOURNEY STARTS HERE</p><h1>Your stop.<br>Your time.</h1><p>Create an account to save your favourite destinations and travel preferences.</p></div>
+<div class="auth-card"><p class="eyebrow">GET STARTED</p><h2>Create account</h2><form method="post">
+<label>Full name<input name="full_name" required></label><label>Username<input name="username" minlength="3" required></label><label>Email<input type="email" name="email" required></label><label>Password<input type="password" name="password" minlength="8" required></label>
+<label>Security question<select name="security_question"><option>What is your favourite place?</option><option>What was your first school?</option><option>What is your favourite subject?</option></select></label><label>Security answer<input name="security_answer" required></label>
+<button class="btn primary full">Register</button></form><p class="muted center">Already registered? <a href="{{ url_for('login') }}">Login</a></p></div></section>{% endblock %}

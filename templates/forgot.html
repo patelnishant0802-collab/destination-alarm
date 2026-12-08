@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Forgot password{% endblock %}
+{% block content %}<section class="auth-card narrow"><p class="eyebrow">ACCOUNT RECOVERY</p><h2>Reset password</h2><form method="post">
+<label>Username<input name="username" required value="{{ session.get('reset_username','') }}"></label>
+{% if question %}<div class="question">{{ question }}</div><label>Security answer<input name="security_answer" required></label><label>New password<input type="password" name="new_password" minlength="8" required></label>{% endif %}
+<button class="btn primary full">{% if question %}Reset password{% else %}Continue{% endif %}</button></form><p class="muted"><a href="{{ url_for('login') }}">Back to login</a></p></section>{% endblock %}

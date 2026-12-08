@@ -1,6 +1,6 @@
-{% extends "base.html" %}{% block title %}Settings{% endblock %}
+{% extends "base.html" %}{% block title %}Settings · Destination Alarm{% endblock %}
 {% block content %}<div class="welcome-row"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p class="muted">Make Destination Alarm feel like yours.</p></div></div>
-<div class="settings-grid"><section class="panel"><h2>App preferences</h2><form method="post">
+<div class="settings-grid"><section class="panel"><h2>App preferences</h2><form method="post" id="preferences-form">
 <label>Appearance<select name="theme"><option value="light" {% if prefs.get('theme')=='light' %}selected{% endif %}>Light</option><option value="dark" {% if prefs.get('theme')=='dark' %}selected{% endif %}>Dark</option></select></label>
 <label>Date format<select name="date_format"><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option><option>YYYY-MM-DD</option></select></label>
 <label>Time format<select name="time_format"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
@@ -9,4 +9,21 @@
 <label class="check"><input type="checkbox" name="notifications" {% if prefs.get('notifications',1) %}checked{% endif %}> Enable notifications (browser permission is separate)</label>
 <button class="btn primary">Save preferences</button></form></section>
 <section class="panel"><h2>Change password</h2><form method="post" action="{{ url_for('change_password') }}"><label>Current password<input type="password" name="old_password" required></label><label>New password<input type="password" name="new_password" minlength="8" required></label><button class="btn dark">Update password</button></form><hr><h2>Recent login activity</h2>{% for item in activity %}<div class="activity"><strong>{{ item.logged_at }}</strong><small>{{ item.device[:75] }}</small></div>{% else %}<p class="muted small">No activity yet.</p>{% endfor %}</section></div>
-<div class="safety-note">Two-factor authentication and biometric sign-in are not enabled in this prototype. Automatic updates are handled by the browser/hosting deployment, not an in-app switch.</div>{% endblock %}
+<div class="safety-note">Two-factor authentication and biometric sign-in are not enabled in this prototype. Automatic updates are handled by the browser/hosting deployment, not an in-app switch.</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('preferences-form');
+  const themeSelect = form ? form.querySelector('select[name="theme"]') : null;
+  if (!form || !themeSelect) return;
+  themeSelect.addEventListener('change', function () {
+    document.documentElement.setAttribute('data-theme', this.value);
+    localStorage.setItem('destinationAlarmTheme', this.value);
+  });
+  form.addEventListener('submit', function () {
+    localStorage.setItem('destinationAlarmTheme', themeSelect.value);
+  });
+});
+</script>
+{% endblock %}

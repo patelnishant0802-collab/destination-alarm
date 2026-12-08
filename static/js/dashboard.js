@@ -23,6 +23,37 @@ function chooseDestination(lat,lng,name){
   $('destination-name').value = name;
   map.setView([lat,lng],15);
   $('search-results').innerHTML = '';
+  saveDashboardDraft();
+}
+
+function saveDashboardDraft(){
+  const draft = {
+    search: $('place-search')?.value || '',
+    destinationName: $('destination-name')?.value || '',
+    alertKm: $('alert-km')?.value || '2',
+    selected: selected
+  };
+  localStorage.setItem('destinationAlarmDraft', JSON.stringify(draft));
+}
+
+function restoreDashboardDraft(){
+  const raw = localStorage.getItem('destinationAlarmDraft');
+  if (!raw) return;
+  try {
+    const draft = JSON.parse(raw);
+    if ($('place-search')) $('place-search').value = draft.search || '';
+    if ($('destination-name')) $('destination-name').value = draft.destinationName || '';
+    if ($('alert-km') && draft.alertKm) $('alert-km').value = draft.alertKm;
+    if (draft.selected && map && Number.isFinite(Number(draft.selected.lat)) && Number.isFinite(Number(draft.selected.lng))) {
+      selected = {lat:Number(draft.selected.lat), lng:Number(draft.selected.lng), name:draft.selected.name || 'Selected destination'};
+      destinationMarker = L.marker([selected.lat, selected.lng]).addTo(map)
+        .bindPopup('Destination: ' + selected.name);
+      map.setView([selected.lat, selected.lng], 15);
+    }
+    if ($('threshold') && $('alert-km')) $('threshold').textContent = $('alert-km').value + ' km';
+  } catch (error) {
+    console.warn('Could not restore saved dashboard draft:', error);
+  }
 }
 
 async function searchPlace(){
@@ -114,6 +145,10 @@ function stopMonitoring(){
 
 $('search-btn').addEventListener('click',searchPlace);
 $('place-search').addEventListener('keydown',e=>{if(e.key==='Enter')searchPlace();});
+['place-search','destination-name','alert-km'].forEach(id => {
+  $(id).addEventListener('input', saveDashboardDraft);
+  $(id).addEventListener('change', saveDashboardDraft);
+});
 $('start-journey').addEventListener('click',startJourney);
 $('stop-monitor').addEventListener('click',stopMonitoring);
 
@@ -145,3 +180,4 @@ $('test-sound').addEventListener('click',()=>{
 });
 
 initMap();
+restoreDashboardDraft();
